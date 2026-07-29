@@ -1,11 +1,36 @@
-<div align="center">
+name: Build APK
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+on:
+  push:
+    branches:
+      - main
 
-  <h1>Built with AI Studio</h2>
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
 
-</div>
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
